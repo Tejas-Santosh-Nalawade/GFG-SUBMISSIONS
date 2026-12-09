@@ -1,86 +1,34 @@
-//{ Driver Code Starts
-#include <bits/stdc++.h>
-using namespace std;
-
-
-// } Driver Code Ends
-
 class Solution {
   public:
-    int findMinCycle(int V, vector<vector<int>>& edges) {
-         int res = INT_MAX;
-         vector<vector<pair<int,int>>> adj(V);
-   for(auto& edge:edges){
-            int v=edge[0];
-            int u=edge[1];
-            int wt=edge[2];
-            adj[v].push_back({u,wt});
-            adj[u].push_back({v,wt});
+    int findMinCycle(vector<vector<vector<int>>>& adj) {
+        int n = adj.size();
+        int ans = INT_MAX;
+        vector<tuple<int,int,int>> edges;
+        for (int u = 0; u < n; u++) {
+            for (auto &p : adj[u]) {
+                int v = p[0], w = p[1];
+                if (u < v) edges.emplace_back(u, v, w);
+            }
         }
-        
-        for(auto& edge : edges){
-            
-            int src = edge[0], des = edge[1], weight = edge[2];
-            vector<int> dist(V,INT_MAX);
-            dist[src] = 0;
-            
-            priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;
-            pq.push({src,0});
-            
-            while(pq.size() != 0){
-                
-                int cur = pq.top().first;
-                int curWt = pq.top().second;
-                pq.pop();
-                
-                for(auto x : adj[cur]){
-                    
-                    int childs = x.first;
-                    if((cur == src && childs == des) || (cur == des && childs == src) ) continue;
-                    
-                    int wts = x.second;
-                    
-                    if(dist[cur] + wts < dist[childs]){
-                        dist[childs] = dist[cur]+wts;
-                        pq.push({childs,dist[childs]});
+        for (auto [u, v, w] : edges) {
+            vector<int> dist(n, INT_MAX);
+            dist[u] = 0;
+            priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> pq;
+            pq.push({0, u});
+            while (!pq.empty()) {
+                auto [d, curr] = pq.top(); pq.pop();
+                if (d > dist[curr]) continue;
+                for (auto &p : adj[curr]) {
+                    int next = p[0], wt = p[1];
+                    if ((curr == u && next == v) || (curr == v && next == u)) continue;
+                    if (dist[next] > dist[curr] + wt) {
+                        dist[next] = dist[curr] + wt;
+                        pq.push({dist[next], next});
                     }
                 }
             }
-            
-            if( dist[des] != INT_MAX){
-                res = min(res, weight + dist[des]);
-            }
-            
+            if (dist[v] != INT_MAX) ans = min(ans, dist[v] + w);
         }
-        
-        return res;
+        return ans;
     }
 };
-
-
-//{ Driver Code Starts.
-
-int main() {
-    int t;
-    cin >> t;
-    while (t--) {
-        int V, E;
-        cin >> V >> E;
-        vector<vector<int>> edges;
-        int i = 0;
-        while (i++ < E) {
-            int u, v, w;
-            cin >> u >> v >> w;
-            edges.push_back({u, v, w});
-            edges.push_back({v, u, w});
-        }
-
-        Solution obj;
-        int res = obj.findMinCycle(V, edges);
-
-        cout << res << endl;
-    }
-
-    return 0;
-}
-// } Driver Code Ends
